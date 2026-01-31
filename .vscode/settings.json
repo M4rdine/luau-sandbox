@@ -1,0 +1,15 @@
+{
+	"luau-lsp.require.mode": "relativeToFile",
+	"luau-lsp.require.directoryAliases": {
+		"@shared": "src/shared",
+		"@server": "src/server",
+		"@client": "src/client",
+		"@packages": "Packages"
+	},
+	"luau-lsp.sourcemap.enabled": true,
+	"luau-lsp.sourcemap.rojoProjectFile": "default.project.json",
+	"files.exclude": {
+		"**/*.rbxl": true,
+		"**/*.rbxlx": true
+	}
+}

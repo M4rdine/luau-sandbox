@@ -1,0 +1,28 @@
+# Roblox place files
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Wally packages (installed via wally install)
+Packages/
+ServerPackages/
+DevPackages/
+
+# Wally lock file is committed (reproducible builds)
+# wally.lock
+
+# Rojo sourcemap
+sourcemap.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/.history
+*.swp
+*.swo
+
+# Roblox Studio
+*.rbxl.lock
