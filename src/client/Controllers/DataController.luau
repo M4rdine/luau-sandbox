@@ -36,9 +36,9 @@ function DataController:GetData()
 	return self._data
 end
 
-function DataController:GetCash(): number
+function DataController:GetCookies(): number
 	if self._data then
-		return self._data.Cash or 0
+		return self._data.Cookies or 0
 	end
 	return 0
 end

@@ -1,6 +1,8 @@
 --[[
 	IncomeService
-	Handles periodic income generation based on owned droppers, upgrades, and multipliers.
+	Handles periodic cookie production from buildings.
+	Dropper-category buildings earn via physical pipeline (not here).
+	Other buildings with CPS values earn here.
 ]]
 
 local Players = game:GetService("Players")
@@ -46,24 +48,28 @@ function IncomeService:_tickPlayer(player: Player)
 	end
 
 	DataService:UpdateData(player, function(d)
-		d.Cash += income
+		d.Cookies += income
+		d.TotalCookiesBaked += income
 	end)
 
-	-- Notify client of updated cash
-	NetworkService:FireClient(player, "PlayerDataUpdate", { Cash = data.Cash })
+	NetworkService:FireClient(player, "PlayerDataUpdate", {
+		Cookies = data.Cookies,
+		TotalCookiesBaked = data.TotalCookiesBaked,
+	})
 end
 
 function IncomeService:CalculateIncome(data: any): number
 	local baseIncome = 0
 
-	-- Sum income from all unlocked droppers
+	-- Sum income from unlocked items, SKIPPING Droppers
+	-- (Dropper income comes from physical pipeline: drop → conveyor → collector)
 	for _, item in Constants.TYCOON_ITEMS do
-		if data.UnlockedItems[item.Id] and item.IncomePerSecond then
+		if data.UnlockedItems[item.Id] and item.IncomePerSecond and item.Category ~= "Dropper" then
 			baseIncome += item.IncomePerSecond
 		end
 	end
 
-	-- Apply upgrade multipliers
+	-- Apply upgrade multipliers (repeatable)
 	local upgradeMultiplier = 1
 	for _, upgrade in Constants.UPGRADES do
 		if upgrade.Effect == "IncomeMultiplier" then
@@ -72,7 +78,7 @@ function IncomeService:CalculateIncome(data: any): number
 		end
 	end
 
-	-- Apply income multipliers from items
+	-- Apply income multipliers from one-time items
 	local itemMultiplier = 1
 	for _, item in Constants.TYCOON_ITEMS do
 		if data.UnlockedItems[item.Id] and item.IncomeMultiplier then
@@ -83,7 +89,7 @@ function IncomeService:CalculateIncome(data: any): number
 	-- Apply rebirth multiplier
 	local rebirthMultiplier = 1 + (data.Rebirths * Constants.REBIRTH_MULTIPLIER_BONUS)
 
-	return baseIncome * upgradeMultiplier * itemMultiplier * rebirthMultiplier
+	return math.floor(baseIncome * upgradeMultiplier * itemMultiplier * rebirthMultiplier)
 end
 
 return IncomeService

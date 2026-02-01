@@ -59,27 +59,27 @@ function PurchaseService:_handlePurchaseItem(player: Player, itemId: string)
 	end
 
 	-- Can afford?
-	if data.Cash < itemConfig.Price then
+	if data.Cookies < itemConfig.Price then
 		return
 	end
 
 	-- Deduct and unlock
 	DataService:UpdateData(player, function(d)
-		d.Cash -= itemConfig.Price
+		d.Cookies -= itemConfig.Price
 	end)
 
 	local success = TycoonService:UnlockItem(player, itemId)
 	if not success then
 		-- Refund if unlock failed
 		DataService:UpdateData(player, function(d)
-			d.Cash += itemConfig.Price
+			d.Cookies += itemConfig.Price
 		end)
 		return
 	end
 
 	-- Notify client
 	NetworkService:FireClient(player, "PlayerDataUpdate", {
-		Cash = data.Cash,
+		Cookies =data.Cookies,
 		UnlockedItems = data.UnlockedItems,
 	})
 end
@@ -118,19 +118,19 @@ function PurchaseService:_handlePurchaseUpgrade(player: Player, upgradeId: strin
 	local cost = math.floor(upgradeConfig.BaseCost * (upgradeConfig.CostMultiplier ^ currentLevel))
 
 	-- Can afford?
-	if data.Cash < cost then
+	if data.Cookies < cost then
 		return
 	end
 
 	-- Deduct and upgrade
 	DataService:UpdateData(player, function(d)
-		d.Cash -= cost
+		d.Cookies -= cost
 		d.Upgrades[upgradeId] = currentLevel + 1
 	end)
 
 	-- Notify client
 	NetworkService:FireClient(player, "PlayerDataUpdate", {
-		Cash = data.Cash,
+		Cookies =data.Cookies,
 		Upgrades = data.Upgrades,
 	})
 end

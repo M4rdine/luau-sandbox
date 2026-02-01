@@ -11,12 +11,17 @@ local Constants = require(ReplicatedStorage.Shared.Constants)
 local TycoonController = {}
 TycoonController._remotes = nil
 
-function TycoonController:Init()
-	-- Nothing to init
-end
+function TycoonController:Init() end
 
 function TycoonController:Start()
 	self._remotes = ReplicatedStorage:WaitForChild("Remotes")
+end
+
+function TycoonController:ClickCookie()
+	local remote = self._remotes:FindFirstChild("ClickCookie")
+	if remote then
+		remote:FireServer()
+	end
 end
 
 function TycoonController:PurchaseItem(itemId: string)

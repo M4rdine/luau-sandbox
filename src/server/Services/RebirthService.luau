@@ -36,14 +36,17 @@ function RebirthService:_handleRebirth(player: Player)
 
 	local rebirthCost = self:GetRebirthCost(data.Rebirths)
 
-	if data.Cash < rebirthCost then
+	if data.TotalCookiesBaked < rebirthCost then
 		return
 	end
 
 	-- Perform rebirth: reset progress, increment rebirth counter
 	DataService:UpdateData(player, function(d)
-		d.Cash = Constants.DEFAULT_PLAYER_DATA.Cash
+		d.Cookies = 0
+		d.TotalCookiesBaked = 0
+		d.CookiesPerClick = Constants.BASE_COOKIES_PER_CLICK
 		d.UnlockedItems = {}
+		d.BuildingCounts = {}
 		d.Upgrades = {}
 		d.Rebirths += 1
 		d.RebirthMultiplier = 1 + (d.Rebirths * Constants.REBIRTH_MULTIPLIER_BONUS)
@@ -52,9 +55,7 @@ function RebirthService:_handleRebirth(player: Player)
 	-- Cleanup and rebuild tycoon
 	local plotId, plotModel = PlotService:GetPlayerPlot(player)
 	if plotId and plotModel then
-		-- Cleanup old tycoon
 		TycoonService:_cleanupTycoon(player)
-		-- Re-init empty tycoon
 		TycoonService:_initTycoon(player, plotModel)
 	end
 
